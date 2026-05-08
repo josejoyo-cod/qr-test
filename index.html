@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>QR Scanner</title>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+
+body{
+    font-family: Arial;
+    background:#f2f2f2;
+    text-align:center;
+    padding:20px;
+}
+
+#reader{
+    width:100%;
+    max-width:500px;
+    margin:auto;
+    background:white;
+    border-radius:12px;
+    overflow:hidden;
+}
+
+button{
+    padding:12px 20px;
+    font-size:16px;
+    border:none;
+    border-radius:10px;
+    background:#1a73e8;
+    color:white;
+    cursor:pointer;
+    margin-bottom:20px;
+}
+
+#resultado{
+    margin-top:20px;
+    font-size:18px;
+    font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Escáner QR</h1>
+
+<button onclick="iniciar()">
+Activar Cámara
+</button>
+
+<div id="reader"></div>
+
+<div id="resultado"></div>
+
+<script>
+
+let scanner;
+
+async function iniciar(){
+
+    try{
+
+        scanner = new Html5Qrcode("reader");
+
+        const cameras = await Html5Qrcode.getCameras();
+
+        console.log(cameras);
+
+        if(cameras.length === 0){
+            alert("No se encontraron cámaras");
+            return;
+        }
+
+        let cameraId = cameras[0].id;
+
+        const trasera = cameras.find(c =>
+            c.label.toLowerCase().includes("back") ||
+            c.label.toLowerCase().includes("rear")
+        );
+
+        if(trasera){
+            cameraId = trasera.id;
+        }
+
+        await scanner.start(
+            cameraId,
+            {
+                fps:10,
+                qrbox:250
+            },
+            (decodedText)=>{
+
+                document.getElementById("resultado").innerHTML =
+                    decodedText;
+
+                console.log(decodedText);
+
+            },
+            (errorMessage)=>{
+
+            }
+        );
+
+    }catch(error){
+
+        console.error(error);
+
+        alert(error);
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
